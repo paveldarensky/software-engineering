@@ -1,0 +1,63 @@
+# 1. Источник: Сервис каталога (дополнительный)
+type Product {
+  id: ID!
+  name: String!
+  description: String
+  price: Float!
+  currency: String!
+}
+
+# 2. Источник: Сервис заказов
+type OrderItem {
+  product: Product! # Подставляется через вызов к Сервису каталога
+  quantity: Int!
+  priceAtCheckout: Float!
+}
+
+type Order {
+  id: ID!
+  customerId: String!
+  status: OrderStatus!
+  items: [OrderItem!]!
+  totalAmount: Float!
+  
+  paymentDetails: Payment # Подставляется через вызов к Платёжному сервису
+}
+
+
+# 3. Источник: Платёжный сервис
+type Payment {
+  id: ID!
+  status: PaymentStatus!
+  providerReference: String
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+}
+
+type Query {
+  # Получение полной информации о заказе (включая товары и статус оплаты)
+  getOrderDetails(orderId: ID!): Order
+  
+  # Поиск товаров для витрины
+  searchProducts(query: String!): [Product!]!
+}
+
+type Mutation {
+  # Создание заказа из Web UI
+  createOrder(customerId: String!, items: [OrderItemInput!]!): Order!
+}
+
+input OrderItemInput {
+  productId: ID!
+  quantity: Int!
+}

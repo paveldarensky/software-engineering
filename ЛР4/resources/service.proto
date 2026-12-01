@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package warehouse;
+
+// Сервис для проверки и резервирования остатков на складе
+service WarehouseService {
+  // Unary RPC: Быстрая проверка наличия одного товара
+  rpc CheckAvailability (ItemRequest) returns (ItemResponse);
+
+  // Bidirectional Streaming RPC: Высоконагруженная пакетная обработка
+  // Сервис заказов стримит нужные товары, Склад сразу отвечает по каждому статусом
+  rpc ReserveItemsStream (stream ReserveRequest) returns (stream ReserveResponse);
+}
+
+message ItemRequest {
+  string product_id = 1;
+}
+
+message ItemResponse {
+  string product_id = 1;
+  bool is_available = 2;
+  int32 available_quantity = 3;
+}
+
+message ReserveRequest {
+  string order_id = 1;
+  string product_id = 2;
+  int32 quantity = 3;
+}
+
+message ReserveResponse {
+  string product_id = 1;
+  bool success = 2;
+  string error_message = 3; // Например, "Недостаточно на складе"
+}

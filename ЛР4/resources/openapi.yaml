@@ -1,0 +1,144 @@
+openapi: 3.1.0
+info:
+  title: E-Commerce System API (Orders & Payments)
+  description: Контракты для взаимодействия с сервисами заказов и платежей.
+  version: 1.0.0
+servers:
+  - url: https://api.example.com/v1
+    description: Основной шлюз
+paths:
+  /orders:
+    post:
+      summary: Создать заказ
+      tags:
+        - Order Management
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderCreateRequest'
+      responses:
+        '201':
+          description: Заказ успешно создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponse'
+        '400':
+          description: Ошибка валидации данных
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+  /payments:
+    post:
+      summary: Инициировать оплату заказа
+      tags:
+        - Payment Processing
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: Уникальный ключ для предотвращения двойной оплаты
+          schema:
+            type: string
+            example: "checkout-ord-10452-attempt-1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentRequest'
+      responses:
+        '201':
+          description: Платёж принят в обработку
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentResponse'
+        '409':
+          description: Конфликт (двойное обращение или заказ уже оплачен)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              example:
+                type: "https://api.example.com/errors/payment-conflict"
+                title: "Payment Conflict"
+                status: 409
+                detail: "Оплата для заказа ord-10452 уже успешно проведена."
+                traceId: "req-998123-abc"
+
+components:
+  schemas:
+    OrderCreateRequest:
+      type: object
+      required:
+        - customerId
+        - items
+      properties:
+        customerId:
+          type: string
+          example: "cust-551"
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              productId:
+                type: string
+                example: "prod-902"
+              quantity:
+                type: integer
+                example: 2
+    OrderResponse:
+      type: object
+      properties:
+        orderId:
+          type: string
+          example: "ord-10452"
+        status:
+          type: string
+          example: "PENDING_PAYMENT"
+    PaymentRequest:
+      type: object
+      required:
+        - orderId
+        - amount
+      properties:
+        orderId:
+          type: string
+          example: "ord-10452"
+        amount:
+          type: object
+          properties:
+            value:
+              type: number
+              example: 2490.00
+            currency:
+              type: string
+              example: "RUB"
+    PaymentResponse:
+      type: object
+      properties:
+        paymentId:
+          type: string
+          example: "pay-7781"
+        status:
+          type: string
+          example: "PROCESSING"
+    ProblemDetails:
+      type: object
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        traceId:
+          type: string
