@@ -16,7 +16,7 @@
 
 #### Схема выбранной части (C3 Component + граница контракта)
 
-![C3 Component Diagram](resources/component-diagram.png)
+![C3 Component Diagram](resources/component-diagram.jpg)
 
 ---
 
